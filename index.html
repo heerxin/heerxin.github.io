@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💕 给袁福琰的一封信</title>
+    <style>
+        /* ===== Reset & Base ===== */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Georgia', 'Songti SC', 'Noto Serif SC', serif;
+            background: linear-gradient(135deg, #0a0a2e 0%, #1a1040 40%, #2d1b4e 70%, #1a0a2e 100%);
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* ===== Stars Background ===== */
+        #stars-canvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* ===== Floating Hearts ===== */
+        .heart-float {
+            position: fixed;
+            font-size: 24px;
+            opacity: 0.6;
+            pointer-events: none;
+            z-index: 1;
+            animation: floatUp linear infinite;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(0) rotate(0deg) scale(0.8); opacity: 0.7; }
+            50% { opacity: 0.4; }
+            100% { transform: translateY(-110vh) rotate(360deg) scale(1.2); opacity: 0; }
+        }
+
+        /* ===== Main Card ===== */
+        .card {
+            position: relative;
+            z-index: 10;
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 182, 193, 0.25);
+            border-radius: 24px;
+            padding: 48px 40px 40px;
+            max-width: 520px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 120px rgba(255, 105, 180, 0.08);
+            animation: cardIn 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            opacity: 0;
+            transform: translateY(30px) scale(0.96);
+        }
+        @keyframes cardIn {
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* ===== Envelope Icon ===== */
+        .envelope-icon {
+            font-size: 64px;
+            display: block;
+            margin-bottom: 8px;
+            animation: bounce 2s ease-in-out infinite;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        .envelope-icon:hover {
+            transform: scale(1.15);
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .card h1 {
+            color: #ffb6c1;
+            font-size: 28px;
+            font-weight: 400;
+            letter-spacing: 2px;
+            margin: 12px 0 6px;
+            text-shadow: 0 0 20px rgba(255, 182, 193, 0.4);
+        }
+        .card .subtitle {
+            color: rgba(255, 200, 220, 0.7);
+            font-size: 15px;
+            margin-bottom: 24px;
+            font-style: italic;
+        }
+
+        /* ===== Love Letter Content ===== */
+        .letter-content {
+            display: none;
+            margin: 20px 0;
+        }
+        .letter-content.show {
+            display: block;
+            animation: fadeInUp 0.8s ease;
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .love-message {
+            color: #f0e6d6;
+            font-size: 16px;
+            line-height: 1.9;
+            text-align: left;
+            padding: 20px 24px;
+            background: rgba(255,255,255,0.04);
+            border-radius: 16px;
+            border-left: 3px solid #e74c3c;
+            margin-bottom: 24px;
+            min-height: 80px;
+        }
+        .love-message .cursor {
+            display: inline-block;
+            width: 2px;
+            height: 1.1em;
+            background: #ff6b6b;
+            margin-left: 2px;
+            animation: blink 0.8s step-end infinite;
+            vertical-align: text-bottom;
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        /* ===== Buttons ===== */
+        .btn-group {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 8px;
+            position: relative;
+        }
+        .btn {
+            padding: 12px 36px;
+            border: none;
+            border-radius: 50px;
+            font-size: 17px;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            position: relative;
+            user-select: none;
+        }
+        .btn-yes {
+            background: linear-gradient(135deg, #e74c3c, #ff6b6b);
+            color: #fff;
+            box-shadow: 0 4px 20px rgba(231, 76, 60, 0.4);
+        }
+        .btn-yes:hover {
+            transform: scale(1.06);
+            box-shadow: 0 6px 30px rgba(231, 76, 60, 0.6);
+        }
+        .btn-no {
+            background: rgba(255,255,255,0.1);
+            color: #ccc;
+            border: 1px solid rgba(255,255,255,0.2);
+            transition: all 0.15s ease;
+        }
+        .btn-no:hover {
+            background: rgba(255,255,255,0.15);
+        }
+        .btn-no.dodging {
+            position: absolute;
+            transition: left 0.15s ease, top 0.15s ease;
+        }
+
+        /* ===== Response Message ===== */
+        .response-message {
+            display: none;
+            margin-top: 20px;
+            font-size: 22px;
+            color: #ffb6c1;
+            animation: fadeInUp 0.8s ease;
+        }
+        .response-message.show {
+            display: block;
+        }
+        .response-message .big {
+            font-size: 48px;
+            display: block;
+            margin: 12px 0;
+        }
+
+        /* ===== Confetti Canvas ===== */
+        #confetti-canvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 100;
+            pointer-events: none;
+        }
+
+        /* ===== Footer ===== */
+        .footer-text {
+            margin-top: 18px;
+            color: rgba(255,255,255,0.2);
+            font-size: 13px;
+        }
+
+        /* ===== Responsive ===== */
+        @media (max-width: 480px) {
+            .card { padding: 32px 20px 28px; }
+            .card h1 { font-size: 22px; }
+            .love-message { font-size: 14px; padding: 16px 18px; }
+            .btn { padding: 10px 28px; font-size: 15px; }
+            .envelope-icon { font-size: 48px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Stars Background -->
+    <canvas id="stars-canvas"></canvas>
+
+    <!-- Confetti Canvas -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Main Card -->
+    <div class="card" id="card">
+        <!-- Envelope -->
+        <span class="envelope-icon" id="envelopeBtn">💌</span>
+        <h1>给袁福琰的一封信</h1>
+        <p class="subtitle">— 袁福琰，有些话，我想亲口告诉你 —</p>
+
+        <!-- Letter Content -->
+        <div class="letter-content" id="letterContent">
+            <div class="love-message" id="loveMessage"></div>
+
+            <div class="btn-group" id="btnGroup">
+                <button class="btn btn-yes" id="btnYes">❤️ 我愿意</button>
+                <button class="btn btn-no" id="btnNo">再想想 😅</button>
+            </div>
+        </div>
+
+        <!-- Response -->
+        <div class="response-message" id="responseMessage">
+            <span class="big">🥰</span>
+            袁福琰，我就知道你会答应的 ❤️<br>
+            <span style="font-size:14px;color:rgba(255,255,255,0.5);">
+                从今往后，每一天都想和你在一起
+            </span>
+        </div>
+
+        <div class="footer-text">💕 福琰，点一下信封，我有话对你说</div>
+    </div>
+
+    <script>
+        // =============================================
+        // 1. Starry Sky
+        // =============================================
+        (function() {
+            const canvas = document.getElementById('stars-canvas');
+            const ctx = canvas.getContext('2d');
+            let stars = [];
+
+            function resize() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            resize();
+            window.addEventListener('resize', resize);
+
+            const COUNT = 180;
+            for (let i = 0; i < COUNT; i++) {
+                stars.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    r: Math.random() * 1.8 + 0.3,
+                    a: Math.random() * 0.8 + 0.2,
+                    speed: Math.random() * 0.008 + 0.004
+                });
+            }
+
+            function drawStars(t) {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                for (const s of stars) {
+                    const alpha = s.a * (0.6 + 0.4 * Math.sin(t * s.speed * 60));
+                    ctx.beginPath();
+                    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+                    ctx.fill();
+                }
+                requestAnimationFrame(drawStars);
+            }
+            drawStars(0);
+        })();
+
+        // =============================================
+        // 2. Floating Hearts
+        // =============================================
+        (function() {
+            const emojis = ['💕', '💖', '💗', '💝', '❤️', '🥰'];
+            function createHeart() {
+                const el = document.createElement('div');
+                el.className = 'heart-float';
+                el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                el.style.left = Math.random() * 100 + '%';
+                el.style.fontSize = (16 + Math.random() * 20) + 'px';
+                el.style.animationDuration = (8 + Math.random() * 12) + 's';
+                el.style.animationDelay = (Math.random() * 5) + 's';
+                document.body.appendChild(el);
+                setTimeout(() => el.remove(), 25000);
+            }
+            for (let i = 0; i < 16; i++) setTimeout(createHeart, i * 400);
+            setInterval(createHeart, 1800);
+        })();
+
+        // =============================================
+        // 3. Envelope → Letter Reveal
+        // =============================================
+        const envelopeBtn = document.getElementById('envelopeBtn');
+        const letterContent = document.getElementById('letterContent');
+        const loveMessage = document.getElementById('loveMessage');
+        const btnGroup = document.getElementById('btnGroup');
+        const responseMsg = document.getElementById('responseMessage');
+
+        let letterRevealed = false;
+        let typingDone = false;
+
+        const letterText = `认识你以来，我的世界好像悄悄变得不一样了。\n\n以前觉得日出日落只是自然规律，现在却总想着，如果能和你一起看，该有多好。\n\n我知道这个世界很大，人很多，但我还是想鼓起勇气，把这份心意告诉你。\n\n——我喜欢你。\n\n不是一时冲动，是每一天都比前一天更喜欢你一点的那种喜欢。`;
+
+        envelopeBtn.addEventListener('click', openLetter);
+
+        function openLetter() {
+            if (letterRevealed) return;
+            letterRevealed = true;
+            letterContent.classList.add('show');
+            envelopeBtn.style.display = 'none';
+            document.querySelector('.footer-text').textContent = '💕 福琰，读完它，告诉我你的答案好吗？';
+            typeLetterText();
+        }
+
+        // =============================================
+        // 4. Typewriter Effect
+        // =============================================
+        function typeLetterText() {
+            let idx = 0;
+            const lines = letterText.split('\n');
+            let html = '';
+            loveMessage.innerHTML = '';
+            const cursorSpan = document.createElement('span');
+            cursorSpan.className = 'cursor';
+            loveMessage.appendChild(cursorSpan);
+
+            function typeLine(lineIdx) {
+                if (lineIdx >= lines.length) {
+                    typingDone = true;
+                    // Remove cursor after typing is fully done
+                    setTimeout(() => {
+                        if (cursorSpan.parentNode) cursorSpan.remove();
+                    }, 600);
+                    return;
+                }
+                const line = lines[lineIdx];
+                let charIdx = 0;
+                const lineEl = document.createElement('div');
+                if (line.trim() === '') {
+                    lineEl.innerHTML = '&nbsp;';
+                    lineEl.style.height = '1.2em';
+                }
+
+                function typeChar() {
+                    if (charIdx < line.length) {
+                        lineEl.textContent += line[charIdx];
+                        charIdx++;
+                        // Move cursor after this line's content
+                        if (cursorSpan.parentNode) {
+                            if (lineEl.parentNode) {
+                                loveMessage.insertBefore(cursorSpan, lineEl.nextSibling);
+                            } else {
+                                loveMessage.appendChild(cursorSpan);
+                            }
+                        }
+                        const delay = line[charIdx - 1].match(/[，。、！？\n]/) ? 60 : 30 + Math.random() * 25;
+                        setTimeout(typeChar, delay);
+                    } else {
+                        loveMessage.insertBefore(lineEl, cursorSpan);
+                        loveMessage.appendChild(cursorSpan);
+                        setTimeout(() => typeLine(lineIdx + 1), 350);
+                    }
+                }
+                typeChar();
+            }
+            typeLine(0);
+        }
+
+        // =============================================
+        // 5. Yes / No Buttons
+        // =============================================
+        const btnYes = document.getElementById('btnYes');
+        const btnNo = document.getElementById('btnNo');
+
+        btnYes.addEventListener('click', acceptLove);
+
+        function acceptLove() {
+            if (!typingDone) return;
+            // Hide buttons and show celebration
+            btnGroup.style.display = 'none';
+            document.querySelector('.footer-text').textContent = '';
+            responseMsg.classList.add('show');
+            launchConfetti();
+        }
+
+        // =============================================
+        // 6. Dodging "No" Button
+        // =============================================
+        let dodgeCount = 0;
+        btnNo.addEventListener('mouseover', function(e) {
+            if (!typingDone) return;
+            dodgeCount++;
+            const group = btnGroup;
+            const gr = group.getBoundingClientRect();
+
+            if (dodgeCount < 5) {
+                // Gentle dodge: move within button group
+                const maxX = gr.width - this.offsetWidth - 10;
+                const maxY = gr.height - this.offsetHeight - 10;
+                let nx = Math.random() * maxX;
+                let ny = Math.random() * maxY;
+                this.style.position = 'absolute';
+                this.style.left = nx + 'px';
+                this.style.top = ny + 'px';
+                this.classList.add('dodging');
+                this.textContent = dodgeCount === 1 ? '😅 再想想' :
+                                   dodgeCount === 2 ? '🤔 你确定？' :
+                                   dodgeCount === 3 ? '😳 别急嘛' :
+                                   dodgeCount === 4 ? '🥺 好难拒绝' : '💖 好吧...';
+            } else if (dodgeCount < 8) {
+                // Escape outside the group
+                const viewW = window.innerWidth;
+                const viewH = window.innerHeight;
+                let ex = Math.random() * (viewW - 120);
+                let ey = Math.random() * (viewH - 50);
+                this.style.position = 'fixed';
+                this.style.left = ex + 'px';
+                this.style.top = ey + 'px';
+                this.style.zIndex = 999;
+                this.textContent = dodgeCount === 5 ? '🏃 追不上我~' :
+                                   dodgeCount === 6 ? '😜 再来！' : '哈哈抓不到';
+            } else {
+                // Surrender
+                this.style.position = 'static';
+                this.classList.remove('dodging');
+                this.textContent = '🥰 好吧，我愿意';
+                this.style.background = 'linear-gradient(135deg, #e74c3c, #ff6b6b)';
+                this.style.color = '#fff';
+                this.style.border = 'none';
+                this.style.cursor = 'pointer';
+                this.removeEventListener('mouseover', arguments.callee);
+                // Make it clickable to accept
+                this.addEventListener('click', acceptLove);
+            }
+        });
+
+        // Also allow clicking "No" after typing (if it hasn't dodged)
+        btnNo.addEventListener('click', function() {
+            if (!typingDone) return;
+            if (dodgeCount >= 8) {
+                acceptLove();
+            } else {
+                // Just jump away
+                const group = btnGroup;
+                const gr = group.getBoundingClientRect();
+                const maxX = gr.width - this.offsetWidth - 10;
+                const maxY = gr.height - this.offsetHeight - 10;
+                let nx = Math.random() * maxX;
+                let ny = Math.random() * maxY;
+                this.style.position = 'absolute';
+                this.style.left = nx + 'px';
+                this.style.top = ny + 'px';
+                dodgeCount++;
+            }
+        });
+
+        // =============================================
+        // 7. Confetti Celebration
+        // =============================================
+        function launchConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const pieces = [];
+            const colors = ['#e74c3c', '#ff6b6b', '#ffb6c1', '#ffd700', '#ff69b4', '#ff1493', '#fff'];
+
+            for (let i = 0; i < 200; i++) {
+                pieces.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    w: 6 + Math.random() * 8,
+                    h: 4 + Math.random() * 6,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    vx: (Math.random() - 0.5) * 4,
+                    vy: 2 + Math.random() * 4,
+                    rot: Math.random() * 360,
+                    rotSpeed: (Math.random() - 0.5) * 8,
+                    oscillation: Math.random() * 20
+                });
+            }
+
+            let frame = 0;
+            function animateConfetti() {
+                frame++;
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                let active = false;
+                for (const p of pieces) {
+                    p.x += p.vx + Math.sin(frame * 0.02 + p.oscillation) * 0.8;
+                    p.vy += 0.04;
+                    p.y += p.vy;
+                    p.rot += p.rotSpeed;
+                    if (p.y < canvas.height + 50) {
+                        active = true;
+                        ctx.save();
+                        ctx.translate(p.x, p.y);
+                        ctx.rotate(p.rot * Math.PI / 180);
+                        ctx.fillStyle = p.color;
+                        ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+                        ctx.restore();
+                    }
+                }
+                if (active || frame < 300) {
+                    requestAnimationFrame(animateConfetti);
+                } else {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                }
+            }
+            animateConfetti();
+        }
+
+        // =============================================
+        // 8. Auto-open after a moment (optional charm)
+        // =============================================
+        setTimeout(() => {
+            if (!letterRevealed) {
+                // Gentle pulse on envelope to invite clicking
+                envelopeBtn.style.animation = 'bounce 1.2s ease-in-out infinite';
+            }
+        }, 3000);
+    </script>
+</body>
+</html>
